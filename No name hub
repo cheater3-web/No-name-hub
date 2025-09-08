@@ -1,0 +1,118 @@
+local Rayfield = loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Rayfield/main/source"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "My Script Hub",
+    LoadingTitle = "Loading...",
+    LoadingSubtitle = "Please wait",
+    ConfigurationSaving = {
+       Enabled = true,
+       FolderName = nil,
+       FileName = "MyConfig"
+    },
+    Discord = {
+       Enabled = false,
+       Invite = "",
+       RememberJoins = true
+    },
+    KeySystem = true,
+    KeySettings = {
+       Title = "Enter Key",
+       Subtitle = "Enter the key to access",
+       Note = "Key provided by script author",
+       FileName = "KeyFile",
+       SaveKey = true,
+       GrabKeyFromSite = false,
+       Key = "hibroman"
+    }
+})
+
+local Tab = Window:CreateTab("Main", 4483362458)
+local Section = Tab:CreateSection("Script Functions")
+
+Section:CreateSlider({
+    Name = "Speed",
+    Range = {0, 500},
+    Increment = 10,
+    Suffix = "m/s",
+    CurrentValue = 100,
+    Callback = function(Value)
+        local player = game.Players.LocalPlayer
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.WalkSpeed = Value
+        end
+    end
+})
+
+Section:CreateSlider({
+    Name = "Jump",
+    Range = {0, 500},
+    Increment = 5,
+    Suffix = "m",
+    CurrentValue = 50,
+    Callback = function(Value)
+        local player = game.Players.LocalPlayer
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.JumpPower = Value
+        end
+    end
+})
+
+local flying = false
+local bv
+
+Section:CreateButton({
+    Name = "Toggle Fly",
+    Callback = function()
+        local player = game.Players.LocalPlayer
+        local character = player.Character or player.CharacterAdded:Wait()
+        local hrp = character:WaitForChild("HumanoidRootPart")
+        local humanoid = character:WaitForChild("Humanoid")
+
+        if not flying then
+            flying = true
+            bv = Instance.new("BodyVelocity")
+            bv.MaxForce = Vector3.new(400000, 400000, 400000)
+            bv.Velocity = Vector3.new(0,0,0)
+            bv.Parent = hrp
+
+            local UIS = game:GetService("UserInputService")
+            local RunService = game:GetService("RunService")
+
+            bv:GetPropertyChangedSignal("Parent"):Connect(function()
+                if bv.Parent == nil then
+                    flying = false
+                end
+            end)
+
+            local connection
+            connection = RunService.RenderStepped:Connect(function()
+                if flying then
+                    local direction = Vector3.new(0,0,0)
+                    if UIS:IsKeyDown(Enum.KeyCode.W) then direction = direction + workspace.CurrentCamera.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.S) then direction = direction - workspace.CurrentCamera.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.A) then direction = direction - workspace.CurrentCamera.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.D) then direction = direction + workspace.CurrentCamera.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.Space) then direction = direction + Vector3.new(0,1,0) end
+                    if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then direction = direction - Vector3.new(0,1,0) end
+                    if direction.Magnitude > 0 then
+                        bv.Velocity = direction.Unit * 50
+                    else
+                        bv.Velocity = Vector3.new(0,0,0)
+                    end
+                else
+                    bv:Destroy()
+                    connection:Disconnect()
+                end
+            end)
+        else
+            flying = false
+        end
+    end
+})
+
+Section:CreateButton({
+    Name = "Example Button",
+    Callback = function()
+        print("Button pressed!")
+    end
+})
